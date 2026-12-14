@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>쿠팡으로 이동 중… · 뀨니의 추천템</title>
+<style>
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#f3fbf6;
+       font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#2f3a33;text-align:center}
+  .box{padding:24px}
+  img{width:84px;height:84px;border-radius:50%;border:4px solid #ffd640}
+  p{margin:10px 0;line-height:1.6}
+  small{color:#6f8378;font-size:12px}
+  a{color:#3e9d76;font-weight:700}
+</style>
+</head>
+<body>
+<div class="box">
+  <img src="../kyuni.jpg" alt="">
+  <p id="msg">쿠팡으로 이동하고 있어요…</p>
+  <p><a id="go" href="../">바로 가기</a></p>
+  <small>쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</small>
+</div>
+<script>
+/* 측정용 이동 페이지: go/?ep=1&s=ig (s = 어디서 왔는지)
+   클릭을 기록한 뒤 그 EP의 쿠팡 파트너스 링크로 바로 이동한다. */
+const DATA = [{"ep": 1, "keyword": "선반", "title": "좁은 주방 정리, 전자레인지 선반", "name": "CAICHEN 주방 전자레인지 수납 선반 (폭 80cm, 바구니 4칸, 바퀴)", "tags": ["주방", "수납", "선반", "전자레인지", "좁은주방"], "date": "2026-12-15", "image": "img/ep1.jpg", "link": "", "youtube": "", "instagram": ""}];
+const GA_ID = "";
+const qs = new URLSearchParams(location.search);
+const ep = parseInt(qs.get("ep") || "", 10), src = qs.get("s") || "direct";
+const item = DATA.find(d => d.ep === ep && d.link);
+const dest = item ? item.link : "../" + (ep ? "?q=EP" + ep : "");
+document.getElementById("go").href = dest;
+if (!item) document.getElementById("msg").textContent = "링크를 찾지 못했어요. 추천템 페이지로 이동할게요.";
+let moved = false;
+const move = () => { if (!moved) { moved = true; location.replace(dest); } };
+if (GA_ID.startsWith("G-") && item) {
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){ dataLayer.push(arguments); }
+  const s = document.createElement("script"); s.async = true; s.src = "https://www.googletagmanager.com/gtag/js?id=" + GA_ID;
+  document.head.appendChild(s);
+  gtag("js", new Date()); gtag("config", GA_ID, { send_page_view: false });
+  gtag("event", "product_click", { source: src, via: "direct_link", ep: String(ep), link_url: dest,
+                                   event_callback: move, transport_type: "beacon" });
+  setTimeout(move, 900);
+} else {
+  move();
+}
+</script>
+</body>
+</html>
